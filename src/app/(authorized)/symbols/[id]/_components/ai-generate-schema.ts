@@ -37,15 +37,24 @@ export type AICanvasObject = z.infer<typeof AICanvasObjectSchema>;
 
 export const SymbolOutputSchema = z.object({
   description: z
-    .string(),
-    // .describe(
-    //   "Brief description of the analyzed symbol and any extracted text, labels, or modifiers visible in the image",
-    // ),
+    .string()
+    .describe(
+      "Brief description of the analyzed symbol and what changes were made in this iteration compared to the previous one.",
+    ),
   code: z
     .string()
-    // .describe(
-    //   "Vanilla Konva.js JavaScript code to recreate the symbol. Must use 'container' and 'Konva' variables. No imports, no markdown.",
-    // ),
+    .describe(
+      "Vanilla Konva.js JavaScript code to recreate the symbol. Must use 'container', 'stage', and 'Konva' variables. No imports, no markdown.",
+    ),
+  shouldContinue: z
+    .boolean()
+    .describe(
+      "Set true only if another refinement iteration is needed to better match the reference image. Set false when the result is already close enough.",
+    ),
+  changesSummary: z
+    .string()
+    .describe("What was changed/improved compared to the previous iteration. For the first iteration, describe what was created.")
+    .optional(),
 });
 
 export type SymbolOutput = z.infer<typeof SymbolOutputSchema>;

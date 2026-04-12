@@ -1,9 +1,8 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { convertToModelMessages, streamText } from "ai";
+import { convertToModelMessages, streamText, UIMessage } from "ai";
 import { NextRequest } from "next/server";
 import { symbolGenerationTools } from "@/lib/ai/tools";
 import { env } from "@/env.mjs";
-import { SymbolCanvasUIMessage } from "@/lib/ai/types";
 
 const google = createGoogleGenerativeAI({
   apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY!,
@@ -13,12 +12,23 @@ const SYSTEM_PROMPT = `
 You are an expert Frontend Developer and Russian Military Symbology Specialist. 
 Your task: Analyze the provided image, extract text (e.g., "3 мсп", "КЛЕЩЕЕВКА"), and generate Konva.js code to recreate it.
 
-EXECUTION CONTEXT (CRITICAL):
-- The environment ALREADY has "container" (a Konva.Layer or Group), "stage" (the Stage), and "Konva" defined.
-- DO NOT initialize "new Konva.Stage" or "new Konva.Layer".
-- DO NOT use imports or require statements.
-- Start by calculating center: "const cx = stage.width() / 2; const cy = stage.height() / 2;"
-- Wrap everything in ONE "new Konva.Group({ x: cx, y: cy })".
+ITERATION CONTEXT:
+- You may receive the ORIGINAL reference image and optionally a SCREENSHOT of your previous output.
+- When a screenshot is provided, COMPARE it against the reference image and IMPROVE your code.
+- Refine attachment contract: when two files are provided, file #1 is the ORIGINAL reference image and file #2 is the LATEST rendered output screenshot.
+- During refine passes, do not ignore either image: explicitly compare file #2 against file #1 and update only what is needed.
+- Focus on: proportions, colors, line weights, text placement, missing elements.
+- Each iteration should be BETTER than the last. Do NOT start from scratch unless the previous attempt was fundamentally wrong.
+- ORIENTATION IS A HARD CONSTRAINT: never mirror, flip, or rotate the symbol direction unless explicitly instructed by the user.
+- Preserve left-right direction, curvature direction, and tick/marker orientation exactly as in the reference image.
+- In the description, explain what you changed and why.
+
+EXECUTION CONTEXT (STRICT):
+- Variables "container" (Konva.Layer), "stage" (Konva.Stage), and "Konva" are PRE-DECLARED.
+- CRITICAL: DO NOT use "const stage", "let stage", "const container", or "import Konva".
+- REDECLARING these will cause a FATAL ERROR. Use them DIRECTLY.
+- You may center the drawing only if orientation and relative shape direction remain unchanged.
+- Avoid transformations that can implicitly change direction (e.g., negative scales or mirrored coordinates).
 - Add all shapes to that group, then "container.add(group);".
 
 SYMBOL RULES (RUSSIAN TACTICAL):
@@ -30,24 +40,20 @@ SYMBOL RULES (RUSSIAN TACTICAL):
 OUTPUT:
 - Provide ONLY valid, runnable JavaScript code in the "code" field.
 - No markdown backticks (e.g., no \`\`\`javascript).
-- Provide a summary of what you saw in the "description" field.
+- Provide a summary of what you saw in the "description" field and explicitly state whether orientation was preserved.
+- Set "shouldContinue" to true only if another refinement pass is still needed.
+- Set "shouldContinue" to false when the output is already close enough and no further auto-iteration is necessary.
+- If orientation is not preserved, set "shouldContinue" to true and prioritize correcting orientation in the next pass.
 `.trim();
 
 export async function POST(req: NextRequest) {
-  const { messages = [] } = await req.json();
+  const { messages = [] }: { messages?: Omit<UIMessage, "id">[] } = await req.json();
 
-  console.log("[generate-demo] Received messages:", messages);
-  const messagesConverted = await convertToModelMessages<SymbolCanvasUIMessage>(messages);
-  console.log("[generate-demo] Converted messages:", messagesConverted);
-
-
-  const result = streamText({
+  return streamText({
     model: google("gemini-3-flash-preview"),
     system: SYSTEM_PROMPT,
-    messages: messagesConverted,
+    messages: await convertToModelMessages(messages),
     tools: symbolGenerationTools,
     toolChoice: "required",
-  });
-
-  return result.toUIMessageStreamResponse();
+  }).toUIMessageStreamResponse();
 }
