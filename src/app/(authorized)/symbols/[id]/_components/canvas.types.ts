@@ -106,15 +106,19 @@ export const TextFieldsSchema = z.object({
   letterSpacing: z.number().optional().default(0),
 });
 
-export const CanvasFieldsSchema = z.discriminatedUnion("_type", [
+export const ShapeFieldsSchema = z.discriminatedUnion("shapeType", [
+  RectShapeFieldsSchema,
+  CircleShapeFieldsSchema,
+  LineShapeFieldsSchema,
+  ArrowShapeFieldsSchema,
+  ArcShapeFieldsSchema,
+  PolygonShapeFieldsSchema,
+]);
+
+export const CanvasFieldsSchema = z.union([
   z.object({ _type: z.literal("text") }).merge(TextFieldsSchema),
   z.object({ _type: z.literal("image") }).extend({ image_id: z.number() }),
-  z.object({ _type: z.literal("shape"), shapeType: z.literal("rect") }).merge(RectShapeFieldsSchema),
-  z.object({ _type: z.literal("shape"), shapeType: z.literal("circle") }).merge(CircleShapeFieldsSchema),
-  LineShapeFieldsSchema.extend({ _type: z.literal("shape") }),
-  ArrowShapeFieldsSchema.extend({ _type: z.literal("shape") }),
-  ArcShapeFieldsSchema.extend({ _type: z.literal("shape") }),
-  PolygonShapeFieldsSchema.extend({ _type: z.literal("shape") }),
+  z.object({ _type: z.literal("shape") }).and(ShapeFieldsSchema),
   z.object({ _type: z.literal("milsymbol") }).merge(MilSymbolFieldsSchema),
 ]);
 

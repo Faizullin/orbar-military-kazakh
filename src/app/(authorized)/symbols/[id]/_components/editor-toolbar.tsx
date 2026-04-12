@@ -1,18 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Sparkles, Wand2, BotMessageSquare } from "lucide-react";
+import { Sparkles, Code2 } from "lucide-react";
 import { useEditor } from "./editor-context";
 import { elementRegistry, TOOLBAR_ELEMENT_KEYS } from "./element-registry";
 import { AiGenerateModal } from "./ai-generate-modal";
-import { AiGenerateDemoModal } from "./ai-generate-demo-modal";
 import { AiTextModal } from "./ai-text-modal";
 import { useDialogControl } from "@/hooks/use-dialog-control";
 
 export function EditorToolbar() {
   const { addObject } = useEditor();
   const aiControl = useDialogControl();
-  const aiDemoControl = useDialogControl();
   const aiTextControl = useDialogControl();
 
   return (
@@ -45,21 +43,12 @@ export function EditorToolbar() {
       <Button
         variant="ghost"
         size="icon"
-        title="Generate symbol (AI demo)"
-        onClick={() => aiDemoControl.open(undefined)}
-      >
-        <Wand2 className="w-4 h-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        title="Generate from text (AI)"
+        title="Convert Konva code to stage JSON"
         onClick={() => aiTextControl.open(undefined)}
       >
-        <BotMessageSquare className="w-4 h-4" />
+        <Code2 className="w-4 h-4" />
       </Button>
       <AiGenerateModal control={aiControl} />
-      <AiGenerateDemoModal control={aiDemoControl} />
       <AiTextModal control={aiTextControl} />
     </div>
   );
