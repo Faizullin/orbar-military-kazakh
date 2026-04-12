@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Konva from "konva";
 import { Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,10 +20,9 @@ const KonvaPreview = memo(({ code }: { code: string }) => {
   const stageRef = useRef<Konva.Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const renderPreview = useCallback(() => {
     const div = containerRef.current;
     if (!div || !code) return;
-    setError(null);
     try {
       stageRef.current?.destroy();
       const stage = new Konva.Stage({ container: div, width: 800, height: 600 });
@@ -35,11 +34,19 @@ const KonvaPreview = memo(({ code }: { code: string }) => {
       stage.scale({ x: scale, y: scale });
       stage.height(Math.round(600 * scale));
       stage.batchDraw();
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Rendering error");
     }
-    return () => { stageRef.current?.destroy(); stageRef.current = null; };
   }, [code]);
+
+  useEffect(() => {
+    renderPreview();
+    return () => {
+      stageRef.current?.destroy();
+      stageRef.current = null;
+    };
+  }, [renderPreview]);
 
   return (
     <div className="border rounded-md overflow-hidden bg-white dark:bg-black">
@@ -60,12 +67,16 @@ export function AiTextModal({ control }: { control: DialogControl }) {
   const [code, setCode] = useState("");
   const [preview, setPreview] = useState("");
 
-  useEffect(() => {
-    if (!control.isOpen) { setCode(""); setPreview(""); }
-  }, [control.isOpen]);
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      setCode("");
+      setPreview("");
+      control.close();
+    }
+  };
 
   return (
-    <Dialog open={control.isOpen} onOpenChange={(open) => !open && control.close()}>
+    <Dialog open={control.isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

@@ -37,8 +37,10 @@ export function useKeyboardShortcuts() {
   // Keep refs so the event listener always sees the latest values
   const selectedIdsRef = useRef(selectedIds);
   const contentRef = useRef(content);
-  selectedIdsRef.current = selectedIds;
-  contentRef.current = content;
+  useEffect(() => {
+    selectedIdsRef.current = selectedIds;
+    contentRef.current = content;
+  });
 
   useEffect(() => {
     let arrowNudgeInProgress = false;

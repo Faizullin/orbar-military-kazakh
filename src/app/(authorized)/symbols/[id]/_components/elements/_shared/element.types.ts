@@ -1,4 +1,4 @@
-import type { ComponentType, ForwardedRef, ForwardRefExoticComponent, RefAttributes } from "react";
+import type { ComponentType } from "react";
 import type { CanvasObject, CanvasFields } from "../../canvas.types";
 
 export interface CanvasElementProps<F = CanvasFields> {
@@ -17,7 +17,7 @@ export interface PropertiesFieldsProps<F = CanvasFields> {
 export interface ElementDefinition<F = CanvasFields> {
   label: string;
   icon: ComponentType<{ className?: string }>;
-  canvasElement: ForwardRefExoticComponent<CanvasElementProps<F> & RefAttributes<any>>;
+  canvasElement: ComponentType<CanvasElementProps<F>>;
   propertiesFields: ComponentType<PropertiesFieldsProps<F>>;
   createDefault: () => Omit<CanvasObject, "id">;
 }

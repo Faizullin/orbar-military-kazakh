@@ -6,6 +6,7 @@ import { Wand2, Upload, X, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 // eslint-disable-next-line @typescript-eslint/no-deprecated
 import { experimental_useObject as useObject } from "@ai-sdk/react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -181,8 +182,9 @@ export function AiGenerateDemoModal({ control }: { control: DialogControl }) {
             </div>
           ) : (
             <div className="relative group">
-              <img src={image.dataUrl} alt="input"
+              <Image src={image.dataUrl} alt="input" width={400} height={160}
                 className="w-full max-h-40 object-contain rounded border bg-muted/20"
+                unoptimized
               />
               <Button size="icon" variant="ghost"
                 className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"

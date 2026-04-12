@@ -20,7 +20,7 @@ md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
   if (aIndex < 0) {
     tokens[idx].attrPush(["target", "_blank"]); // add new attribute
   } else {
-    // @ts-ignore
+    // @ts-expect-error - replacing value of existing attr
     tokens[idx].attrs[aIndex][1] = "_blank"; // replace value of existing attr
   }
 

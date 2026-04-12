@@ -1,26 +1,25 @@
-import { useRef, useEffect, useState, forwardRef } from "react";
+import { useMemo, forwardRef } from "react";
 import { Image as KonvaImage } from "react-konva";
 import ms from "milsymbol";
 import useImage from "use-image";
 import type Konva from "konva";
-import type { CanvasObject, MilSymbolFields, CanvasFields } from "./canvas.types";
+import type { MilSymbolFields, CanvasFields } from "./canvas.types";
 import type { CanvasElementProps } from "./elements/_shared/element.types";
 import { useEditor } from "./editor-context";
 
 export const MilSymbolElement = forwardRef<Konva.Image, CanvasElementProps<MilSymbolFields>>(
-  ({ element, isSelected, onSelect, onChange }, ref) => {
+  ({ element, onSelect, onChange }, ref) => {
     const { transform, properties } = element;
     const { bringToFront, pushCurrentToHistory } = useEditor();
-    const [url, setUrl] = useState<string>("");
 
     const milFields = element.fields as MilSymbolFields;
 
-    useEffect(() => {
+    const url = useMemo(() => {
       const symbol = new ms.Symbol(milFields.sidc || "SFG-UCI----", {
         size: milFields.size || 40,
       });
-      setUrl(symbol.toDataURL());
-    }, [milFields?.sidc, milFields?.size]);
+      return symbol.toDataURL();
+    }, [milFields.sidc, milFields.size]);
 
     const [image] = useImage(url);
 

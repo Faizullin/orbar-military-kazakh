@@ -1,25 +1,24 @@
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
+  CardTitle
 } from "@/components/ui/card";
-import { 
-  Map as MapIcon, 
-  Shield, 
-  History, 
-  Layout, 
+import { auth } from "@/lib/auth";
+import {
   ArrowRight,
   Database,
+  History,
+  Layout,
+  Map as MapIcon,
+  Shield,
   Users
 } from "lucide-react";
-import Link from "next/link";
 import { Metadata } from "next";
-import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Military Mapper | Tactical Scenario Planning",
@@ -92,20 +91,20 @@ export default async function Home() {
               <div className="relative">
                 <div className="absolute -inset-4 bg-gradient-to-tr from-primary/20 to-secondary/20 blur-3xl rounded-[3rem]" />
                 <Card className="relative overflow-hidden border-border bg-card/50 backdrop-blur-sm shadow-2xl">
-                   <div className="aspect-[16/10] bg-muted/30 flex items-center justify-center p-8">
-                      <div className="grid grid-cols-3 gap-4 w-full h-full opacity-60">
-                        {Array.from({ length: 6 }).map((_, i) => (
-                          <div key={i} className="rounded-lg border-2 border-dashed border-muted-foreground/20 flex items-center justify-center p-4">
-                            <MapIcon className="h-8 w-8 text-muted-foreground/30" />
-                          </div>
-                        ))}
+                  <div className="aspect-[16/10] bg-muted/30 flex items-center justify-center p-8">
+                    <div className="grid grid-cols-3 gap-4 w-full h-full opacity-60">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="rounded-lg border-2 border-dashed border-muted-foreground/20 flex items-center justify-center p-4">
+                          <MapIcon className="h-8 w-8 text-muted-foreground/30" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="bg-primary/10 border border-primary/20 p-6 rounded-full animate-pulse">
+                        <Shield className="h-16 w-16 text-primary" />
                       </div>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                         <div className="bg-primary/10 border border-primary/20 p-6 rounded-full animate-pulse">
-                            <Shield className="h-16 w-16 text-primary" />
-                         </div>
-                      </div>
-                   </div>
+                    </div>
+                  </div>
                 </Card>
               </div>
             </div>
@@ -123,32 +122,32 @@ export default async function Home() {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              <FeatureCard 
+              <FeatureCard
                 icon={<Shield className="h-6 w-6 text-primary" />}
                 title="NATO Symbology"
                 description="Full support for APP-6 and MIL-STD-2525 standard unit icons and tactical graphics."
               />
-              <FeatureCard 
+              <FeatureCard
                 icon={<MapIcon className="h-6 w-6 text-primary" />}
                 title="MGRS Precision"
                 description="Navigate and plan using the Military Grid Reference System for pinpoint accuracy."
               />
-              <FeatureCard 
+              <FeatureCard
                 icon={<History className="h-6 w-6 text-primary" />}
                 title="Story Mode"
                 description="Walk through scenarios step-by-step for operational briefings and after-action reviews."
               />
-              <FeatureCard 
+              <FeatureCard
                 icon={<Layout className="h-6 w-6 text-primary" />}
                 title="Scenario Management"
                 description="Capture complete map states, including unit positions, overlays, and annotations."
               />
-              <FeatureCard 
+              <FeatureCard
                 icon={<Database className="h-6 w-6 text-primary" />}
                 title="Asset Library"
                 description="Manage a shared repository of topographic symbols and custom tactical assets."
               />
-              <FeatureCard 
+              <FeatureCard
                 icon={<Users className="h-6 w-6 text-primary" />}
                 title="Seamless Sharing"
                 description="Instantly share scenarios with your team via secure, authenticated links."

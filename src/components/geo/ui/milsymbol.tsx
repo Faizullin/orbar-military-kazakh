@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from 'react';
-import ms from 'milsymbol';
+import { symbolGenerator } from '@/symbology/milsymbwrapper';
 
 interface MilSymbolProps {
   sidc: string;
@@ -13,7 +13,7 @@ export default function MilSymbol({ sidc, size = 30, options = {} }: MilSymbolPr
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const sym = new ms.Symbol(sidc, { size, ...options });
+    const sym = symbolGenerator(sidc, { size, simpleStatusModifier: true, ...options });
     const el = sym.asCanvas();
     containerRef.current.innerHTML = '';
     containerRef.current.appendChild(el);

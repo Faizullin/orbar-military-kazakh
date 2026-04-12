@@ -82,8 +82,16 @@ export async function POST(
     else if (file.type === "application/pdf") attachmentType = AttachmentType.DOCUMENT;
 
     // 8. Transaction: Create Attachment record and Link it to the Symbol
-    const updatedSymbol = await prisma.$transaction(async (tx) => {
-      // Create the Attachment record
+    const { updatedSymbol, oldAttachment } = await prisma.$transaction(async (tx) => {
+      // Find current state for cleanup
+      const currentSymbol = await tx.topographicSymbol.findUnique({
+        where: { id },
+        include: { attachment: true, thumbnail: true }
+      });
+
+      const oldAttachment = action === "thumbnail" ? currentSymbol?.thumbnail : currentSymbol?.attachment;
+
+      // Create the new Attachment record
       const attachment = await tx.attachment.create({
         data: {
           originalFilename: file.name,
@@ -104,7 +112,7 @@ export async function POST(
         ? { thumbnailId: attachment.id }
         : { attachmentId: attachment.id };
 
-      return await tx.topographicSymbol.update({
+      const updatedSymbol = await tx.topographicSymbol.update({
         where: { id },
         data: updateData,
         include: {
@@ -112,9 +120,21 @@ export async function POST(
           thumbnail: true,
         },
       });
+
+      return { updatedSymbol, oldAttachment };
     });
 
-    // 9. Return JSON Response (handling BigInt serialization)
+    // 9. Cleanup old physical file and database record
+    if (oldAttachment) {
+        try {
+            await storage.deleteFile(oldAttachment.storageKey);
+            await prisma.attachment.delete({ where: { id: oldAttachment.id } });
+        } catch (e) {
+            console.error(`Failed to cleanup old ${action} for symbol ${id}:`, e);
+        }
+    }
+
+    // 10. Return JSON Response (handling BigInt serialization)
     return NextResponse.json({
       success: true,
       symbol: JSON.parse(

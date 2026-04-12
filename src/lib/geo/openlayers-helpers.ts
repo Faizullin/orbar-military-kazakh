@@ -63,7 +63,7 @@ export function getFeatureIndex(feature: Feature, layer: VectorLayer<any>) {
   return -1;
 }
 
-export function getSnappableFeatures(olMap: OLMap, options = {}) {
+export function getSnappableFeatures(olMap: OLMap, _ = {}) {
   return olMap
     .getAllLayers()
     .filter((l) => l.getVisible() && l.getSource() instanceof VectorSource)

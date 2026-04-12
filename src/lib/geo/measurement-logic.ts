@@ -170,7 +170,7 @@ export function measurementInteractionWrapper(
       modifyStyle.setGeometry(tipPoint);
       modifyInteraction.setActive(true);
       olMap.once("pointermove", function () {
-        // @ts-ignore
+        // @ts-expect-error - calling setGeometry without args to clear
         modifyStyle.setGeometry();
       });
       tip = idleTip;

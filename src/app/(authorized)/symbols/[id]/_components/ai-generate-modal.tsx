@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -289,10 +290,13 @@ export function AiGenerateModal({ control }: Props) {
             </div>
           ) : (
             <div className="relative group">
-              <img
+              <Image
                 src={image.url}
                 alt="screenshot"
+                width={400}
+                height={160}
                 className="w-full max-h-40 object-contain rounded border bg-muted/20"
+                unoptimized
               />
               <Button
                 size="icon"

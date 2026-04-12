@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { LogOut, User, Shield } from "lucide-react"
 import { signOut } from "@/lib/auth-client"
+import Image from "next/image"
 import Link from "next/link"
 
 interface User {
@@ -67,7 +68,7 @@ function UserNav({ user }: { user: User }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full bg-muted flex items-center justify-center border border-border shadow-sm overflow-hidden">
           {user.image ? (
-              <img src={user.image} alt={user.name || "User"} className="h-full w-full object-cover" />
+              <Image src={user.image} alt={user.name || "User"} width={32} height={32} className="h-full w-full object-cover" unoptimized />
           ) : (
               <span className="text-xs font-medium uppercase">{user.name?.[0] || user.email[0]}</span>
           )}
