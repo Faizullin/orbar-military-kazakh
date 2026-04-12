@@ -39,7 +39,7 @@ const navMain = [
       },
       {
         title: "My Scenarios",
-        url: "/scenarios",
+        url: "/scenario",
         icon: MapIcon,
       },
       {

@@ -15,8 +15,6 @@ import { resolveTimeZone } from "./military-time-zones";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-// const s = useMapSettingsStore();
-
 export const UTC2MILITARY: Record<string, string> = {
   "-12": "Y",
   "-11": "X",
@@ -65,7 +63,7 @@ export function formatPosition(
   options: { format?: CoordinateFormatType; mgrsPrecision?: MGRSPrecision } = {},
 ) {
   if (value) {
-    const s = useMapSettingsStore();
+    const s = useMapSettingsStore.getState();
     const format = options.format ?? s.coordinateFormat;
     const mgrsPrecision = options.mgrsPrecision ?? 4;
     if (format === "DegreeMinuteSeconds") return toStringHDMS(value, 0);

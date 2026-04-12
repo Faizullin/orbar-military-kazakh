@@ -3,6 +3,8 @@ import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { ListInputSchema } from "@/server/api/schemas";
 import { TopographicSymbolFindManyArgs } from "@/generated/prisma/models";
+import { getStorageProvider } from "@/lib/storage/storage-provider";
+import { Attachment } from "@/generated/prisma";
 
 const symbolCreateSchema = z.object({
     name: z.string().min(1),
@@ -36,7 +38,6 @@ export const topographicSymbolRouter = createTRPCRouter({
                     { code: { contains: search.q, mode: "insensitive" } },
                 ];
             }
-            console.log("[Filter]: ", filter);
 
             const [symbols, total] = await Promise.all([
                 ctx.db.topographicSymbol.findMany({
@@ -106,9 +107,11 @@ export const topographicSymbolRouter = createTRPCRouter({
                 });
             }
 
+            const { id, ...data } = input;
+
             return ctx.db.topographicSymbol.update({
                 where: { id: input.id },
-                data: input,
+                data: data,
             });
         }),
 
@@ -117,6 +120,10 @@ export const topographicSymbolRouter = createTRPCRouter({
         .mutation(async ({ ctx, input }) => {
             const symbol = await ctx.db.topographicSymbol.findUnique({
                 where: { id: input.id },
+                include: {
+                    thumbnail: true,
+                    attachment: true,
+                },
             });
 
             if (!symbol || symbol.userId !== ctx.session.user.id) {
@@ -126,8 +133,28 @@ export const topographicSymbolRouter = createTRPCRouter({
                 });
             }
 
-            return ctx.db.topographicSymbol.delete({
+            const storage = getStorageProvider();
+
+            // Collect all attachments to delete after the main record is gone
+            const attachments: Attachment[] = [];
+            if (symbol.attachment) attachments.push(symbol.attachment);
+            if (symbol.thumbnail) attachments.push(symbol.thumbnail);
+
+            // 1. Delete the symbol record
+            const deleted = await ctx.db.topographicSymbol.delete({
                 where: { id: input.id },
             });
+
+            // 2. Cleanup physical storage and attachment rows
+            for (const att of attachments) {
+                try {
+                    await storage.deleteFile(att.storageKey);
+                    await ctx.db.attachment.delete({ where: { id: att.id } });
+                } catch (e) {
+                    console.error(`Failed to cleanup attachment ${att.id}:`, e);
+                }
+            }
+
+            return deleted;
         }),
 });

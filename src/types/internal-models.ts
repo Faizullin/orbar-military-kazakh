@@ -96,7 +96,7 @@ export interface EUnitPersonnel extends UnitPersonnel {
   id: string;
 }
 
-export interface NUnitAdd extends Optional<NUnit, "id" | "_pid" | "_gid" | "_sid"> {}
+export type NUnitAdd = Optional<NUnit, "id" | "_pid" | "_gid" | "_sid">;
 
 export interface OlUnitProps extends Pick<
   NUnit,
@@ -112,7 +112,7 @@ export interface NSide extends Omit<Side, "groups" | "subUnits"> {
   _isOpen?: boolean;
 }
 
-export interface SideUpdate extends Omit<NSide, "id" | "groups"> {}
+export type SideUpdate = Omit<NSide, "id" | "groups">;
 
 export interface NSideGroup extends Omit<SideGroup, "subUnits" | "_pid"> {
   subUnits: EntityId[];
@@ -135,18 +135,12 @@ export interface ScenarioFeatureUpdate extends Partial<
   meta?: Partial<ScenarioFeatureMeta>;
   _hidden?: boolean;
 }
-export interface ScenarioLayerUpdate extends Partial<
-  Omit<NScenarioLayer, "id" | "features">
-> {}
+export type ScenarioLayerUpdate = Partial<Omit<NScenarioLayer, "id" | "features">>;
 
-export interface ScenarioImageLayerUpdate extends Partial<
-  Omit<ScenarioImageLayer, "id">
-> {}
-export interface ScenarioTileJSONLayerUpdate extends Partial<
-  Omit<ScenarioTileJSONLayer, "id">
-> {}
-export interface ScenarioXYZLayerUpdate extends Partial<Omit<ScenarioXYZLayer, "id">> {}
-export interface ScenarioKMLLayerUpdate extends Partial<Omit<ScenarioKMLLayer, "id">> {}
+export type ScenarioImageLayerUpdate = Partial<Omit<ScenarioImageLayer, "id">>;
+export type ScenarioTileJSONLayerUpdate = Partial<Omit<ScenarioTileJSONLayer, "id">>;
+export type ScenarioXYZLayerUpdate = Partial<Omit<ScenarioXYZLayer, "id">>;
+export type ScenarioKMLLayerUpdate = Partial<Omit<ScenarioKMLLayer, "id">>;
 
 export type ScenarioMapLayerUpdate =
   | ScenarioImageLayerUpdate
@@ -154,10 +148,10 @@ export type ScenarioMapLayerUpdate =
   | ScenarioXYZLayerUpdate
   | ScenarioKMLLayerUpdate;
 
-export interface SideGroupUpdate extends Partial<Omit<NSideGroup, "id" | "subUnits">> {}
-export interface UnitUpdate extends Partial<Omit<NUnit, "id">> {}
-export interface ScenarioEventUpdate extends Partial<Omit<NScenarioEvent, "id">> {}
-export interface MediaUpdate extends Partial<Media> {}
+export type SideGroupUpdate = Partial<Omit<NSideGroup, "id" | "subUnits">>;
+export type UnitUpdate = Partial<Omit<NUnit, "id">>;
+export type ScenarioEventUpdate = Partial<Omit<NScenarioEvent, "id">>;
+export type MediaUpdate = Partial<Media>;
 
 export interface NOrbatItemData {
   unit: NUnit;
@@ -214,13 +208,13 @@ export interface NState extends Omit<State, "update" | "diff"> {
   };
 }
 
-export interface SupplyClassUpdate extends Partial<Omit<NSupplyClass, "id">> {}
-export interface SupplyUomUpdate extends Partial<Omit<NSupplyUoM, "id">> {}
-export interface UnitStatusUpdate extends Partial<Omit<NUnitStatus, "id">> {}
-export interface EquipmentDataUpdate extends Partial<Omit<NEquipmentData, "id">> {}
-export interface PersonnelDataUpdate extends Partial<Omit<NPersonnelData, "id">> {}
-export interface SupplyCategoryUpdate extends Partial<Omit<NSupplyCategory, "id">> {}
-export interface SymbolFillColorUpdate extends Partial<Omit<NSymbolFillColor, "id">> {}
+export type SupplyClassUpdate = Partial<Omit<NSupplyClass, "id">>;
+export type SupplyUomUpdate = Partial<Omit<NSupplyUoM, "id">>;
+export type UnitStatusUpdate = Partial<Omit<NUnitStatus, "id">>;
+export type EquipmentDataUpdate = Partial<Omit<NEquipmentData, "id">>;
+export type PersonnelDataUpdate = Partial<Omit<NPersonnelData, "id">>;
+export type SupplyCategoryUpdate = Partial<Omit<NSupplyCategory, "id">>;
+export type SymbolFillColorUpdate = Partial<Omit<NSymbolFillColor, "id">>;
 export const INTERNAL_NAMES = [
   "_state",
   "_pid",

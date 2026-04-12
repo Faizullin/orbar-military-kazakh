@@ -30,7 +30,7 @@ const CanvasElement = ({
   const def = elementRegistry[getElementKey(element.fields)];
   if (!def) return null;
 
-  const Component = def.canvasElement;
+  const Component = def.canvasElement as any;
   return (
     <Component
       element={element}

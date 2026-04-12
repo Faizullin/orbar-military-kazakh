@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useMemo, Fragment } from "react";
-import { ChevronDown, ChevronRight, MoreHorizontal, ArrowUpDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ColumnProperties } from "@/types/grid";
 import { cn } from "@/lib/utils";
+import { ColumnProperties } from "@/types/grid";
+import { ArrowUpDown, ChevronDown, ChevronRight } from "lucide-react";
+import { Fragment, useMemo, useState } from "react";
 import MilSymbol from "../geo/ui/milsymbol";
 
 interface OrbatGridProps<T = any> {
@@ -24,7 +23,6 @@ export function OrbatGrid({
   selected = [],
   onSelectChange,
   select = false,
-  onAction,
 }: OrbatGridProps) {
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -35,7 +33,7 @@ export function OrbatGrid({
 
   // 2. Sorting
   const sortedData = useMemo(() => {
-    let d = [...data];
+    const d = [...data];
     if (sortField) {
       d.sort((a: any, b: any) => {
         const valA = a[sortField];
@@ -106,11 +104,11 @@ export function OrbatGrid({
   const renderCell = (item: any, col: ColumnProperties) => {
     const val = getValue(item, col.field as string);
     if (col.type === "sidc") {
-       return <MilSymbol sidc={val} size={24} />;
+      return <MilSymbol sidc={val} size={24} />;
     }
     if (Array.isArray(val)) {
-        // e.g. location [x, y]
-        return `[${val.map(v => typeof v === 'number' ? v.toFixed(4) : v).join(", ")}]`;
+      // e.g. location [x, y]
+      return `[${val.map(v => typeof v === 'number' ? v.toFixed(4) : v).join(", ")}]`;
     }
     if (typeof val === "object" && val !== null) return JSON.stringify(val);
     return val;
@@ -120,30 +118,30 @@ export function OrbatGrid({
 
   const renderRows = (items: any[]) => {
     return items.map((item, idx) => (
-      <tr 
-        key={item.id || idx} 
+      <tr
+        key={item.id || idx}
         className={cn(
-            "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
-            isSelected(item) && "bg-muted"
+          "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+          isSelected(item) && "bg-muted"
         )}
       >
         {(select || onSelectChange) && (
-            <td className="p-2 w-[50px]">
-                <input 
-                    type="checkbox" 
-                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                    checked={isSelected(item)}
-                    onChange={() => toggleSelect(item)}
-                />
-            </td>
+          <td className="p-2 w-[50px]">
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              checked={isSelected(item)}
+              onChange={() => toggleSelect(item)}
+            />
+          </td>
         )}
         {visibleColumns.map((col) => (
           <td key={col.id || col.field.toString()} className="p-2 align-middle [&:has([role=checkbox])]:pr-0">
-             {renderCell(item, col)}
+            {renderCell(item, col)}
           </td>
         ))}
-         {/* Action Menu Column placeholder if needed */}
-         {columns.some(c => c.type === 'dots') && <td className="p-2">...</td>}
+        {/* Action Menu Column placeholder if needed */}
+        {columns.some(c => c.type === 'dots') && <td className="p-2">...</td>}
       </tr>
     ));
   };
@@ -154,34 +152,34 @@ export function OrbatGrid({
         <thead className="[&_tr]:border-b">
           <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
             {(select || onSelectChange) && (
-                 <th className="h-12 px-2 text-left align-middle font-medium text-muted-foreground w-[50px]">
-                    <input 
-                        type="checkbox"
-                        className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                        checked={data.length > 0 && selected.length === data.length}
-                        onChange={(e) => toggleSelectAll(e.target.checked)}
-                    />
-                 </th>
+              <th className="h-12 px-2 text-left align-middle font-medium text-muted-foreground w-[50px]">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  checked={data.length > 0 && selected.length === data.length}
+                  onChange={(e) => toggleSelectAll(e.target.checked)}
+                />
+              </th>
             )}
             {visibleColumns.map((col) => (
               <th
                 key={col.id || col.field.toString()}
                 style={{ width: col.width }}
                 className={cn(
-                    "h-12 px-2 text-left align-middle font-medium text-muted-foreground",
-                    col.sortable && "cursor-pointer hover:text-foreground select-none"
+                  "h-12 px-2 text-left align-middle font-medium text-muted-foreground",
+                  col.sortable && "cursor-pointer hover:text-foreground select-none"
                 )}
                 onClick={() => col.sortable && handleSort(col.field as string)}
               >
                 <div className="flex items-center gap-1">
-                    {col.label}
-                    {sortField === col.field && (
-                        <ArrowUpDown className={cn("h-3 w-3", sortDir === "desc" && "rotate-180")} />
-                    )}
+                  {col.label}
+                  {sortField === col.field && (
+                    <ArrowUpDown className={cn("h-3 w-3", sortDir === "desc" && "rotate-180")} />
+                  )}
                 </div>
               </th>
             ))}
-             {columns.some(c => c.type === 'dots') && <th className="ws-[50px]"></th>}
+            {columns.some(c => c.type === 'dots') && <th className="ws-[50px]"></th>}
           </tr>
         </thead>
         <tbody className="[&_tr:last-child]:border-0">
@@ -194,8 +192,8 @@ export function OrbatGrid({
                 >
                   <td colSpan={visibleColumns.length + (select || onSelectChange ? 1 : 0) + (columns.some(c => c.type === 'dots') ? 1 : 0)} className="p-2">
                     <div className="flex items-center gap-2">
-                        {expandedGroups[groupKey] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                        {groupCol.label}: {groupKey} ({items.length})
+                      {expandedGroups[groupKey] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      {groupCol.label}: {groupKey} ({items.length})
                     </div>
                   </td>
                 </tr>
@@ -203,7 +201,7 @@ export function OrbatGrid({
               </Fragment>
             ))
           ) : (
-             renderRows(sortedData)
+            renderRows(sortedData)
           )}
         </tbody>
       </table>

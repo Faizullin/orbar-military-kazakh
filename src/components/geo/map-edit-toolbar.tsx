@@ -157,7 +157,7 @@ import { Icon } from "@iconify/react";
 // You'll need to rewrite these for React
 import { useEditingInteraction } from "@/hooks/use-editing-interaction";
 import { useUiStore } from "@/store/use-ui-store";
-import { VerticalToolbar } from "./ui/base-toolbar";
+import { VerticalToolbar, BaseToolbar } from "./ui/base-toolbar";
 import ToolbarButton from "./ui/toolbar-button";
 
 interface Props {
@@ -165,9 +165,9 @@ interface Props {
   layer: VectorLayer<any>;
   select?: Select;
   deleteEnabled?: boolean;
-  className?: string; // Standard React practice to allow parent container styling
-  
-  // Emits converted to callback props
+  className?: string;
+  /** When true, renders buttons in a single horizontal row instead of vertical columns */
+  horizontal?: boolean;
   onAdd?: (feature: any, layer: any) => void;
   onModify?: (features: any[]) => void;
   onDelete?: () => void;
@@ -179,15 +179,14 @@ export default function MapEditToolbar({
   select,
   deleteEnabled = false,
   className = "",
+  horizontal = false,
   onAdd,
   onModify,
   onDelete,
 }: Props) {
-  // Replace VueUse useToggle with standard React state
   const [addMultiple, setAddMultiple] = useState(false);
   const toggleAddMultiple = () => setAddMultiple((prev) => !prev);
 
-  // Custom hook (requires conversion from the Vue composable)
   const {
     startDrawing,
     currentDrawType,
@@ -202,103 +201,95 @@ export default function MapEditToolbar({
     select,
   });
 
-  // Accessing your Zustand UI store
   const setEditToolbarActive = useUiStore((state) => state.setEditToolbarActive);
 
-  // Sync with UI store (Equivalent to Vue's watch)
   useEffect(() => {
     if (setEditToolbarActive) {
       setEditToolbarActive(isDrawing || isModifying);
     }
   }, [isDrawing, isModifying, setEditToolbarActive]);
 
-  // Handle Escape key to cancel (Equivalent to onKeyStroke)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        cancel();
-      }
+      if (event.key === "Escape") cancel();
     };
-    
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [cancel]);
 
+  const buttons = (
+    <>
+      <ToolbarButton
+        top={!horizontal}
+        start={horizontal}
+        onClick={toggleAddMultiple}
+        title="Keep selected tool active after drawing"
+      >
+        {addMultiple ? (
+          <Icon icon="mdi:lock-outline" className="h-5 w-5" />
+        ) : (
+          <Icon icon="mdi:lock-open-variant-outline" className="h-5 w-5" />
+        )}
+      </ToolbarButton>
+      <ToolbarButton title="Select features" onClick={cancel} active={!currentDrawType}>
+        <Icon icon="mdi:cursor-default-outline" className="h-5 w-5" />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Draw point feature"
+        onClick={() => startDrawing("Point")}
+        active={currentDrawType === "Point"}
+      >
+        <Icon icon="mdi:map-marker" className="h-5 w-5" />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Draw polyline"
+        onClick={() => startDrawing("LineString")}
+        active={currentDrawType === "LineString"}
+      >
+        <Icon icon="mdi:vector-line" className="h-5 w-5" />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Draw polygon"
+        onClick={() => startDrawing("Polygon")}
+        active={currentDrawType === "Polygon"}
+      >
+        <Icon icon="mdi:vector-triangle" className="h-5 w-5" />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Draw circle"
+        onClick={() => startDrawing("Circle")}
+        active={currentDrawType === "Circle"}
+      >
+        <Icon icon="mdi:vector-circle-variant" className="h-5 w-5" />
+      </ToolbarButton>
+      {horizontal && <div className="w-px bg-border mx-1 self-stretch" />}
+      <ToolbarButton title="Modify feature" onClick={startModify} active={isModifying}>
+        <Icon icon="mdi:square-edit-outline" className="h-5 w-5" />
+      </ToolbarButton>
+      <ToolbarButton
+        bottom={!horizontal}
+        end={horizontal}
+        title="Delete feature"
+        disabled={!deleteEnabled}
+        onClick={onDelete}
+      >
+        <Icon icon="mdi:trash-can-outline" className="h-5 w-5" />
+      </ToolbarButton>
+    </>
+  );
+
+  if (horizontal) {
+    return (
+      <BaseToolbar className={`shadow-sm ${className}`}>
+        {buttons}
+      </BaseToolbar>
+    );
+  }
+
   return (
     <div className={`flex flex-col ${className}`}>
       <VerticalToolbar className="shadow-sm">
-        <ToolbarButton
-          top
-          onClick={toggleAddMultiple}
-          title="Keep selected tool active after drawing"
-        >
-          {addMultiple ? (
-            <Icon icon="mdi:lock-outline" className="h-5 w-5" />
-          ) : (
-            <Icon icon="mdi:lock-open-variant-outline" className="h-5 w-5" />
-          )}
-        </ToolbarButton>
-        
-        <ToolbarButton 
-          title="Select features" 
-          onClick={cancel} 
-          active={!currentDrawType}
-        >
-          <Icon icon="mdi:cursor-default-outline" className="h-5 w-5" />
-        </ToolbarButton>
-        
-        <ToolbarButton
-          title="Draw point feature"
-          onClick={() => startDrawing("Point")}
-          active={currentDrawType === "Point"}
-        >
-          <Icon icon="mdi:map-marker" className="h-5 w-5" />
-        </ToolbarButton>
-        
-        <ToolbarButton
-          title="Draw polyline"
-          onClick={() => startDrawing("LineString")}
-          active={currentDrawType === "LineString"}
-        >
-          <Icon icon="mdi:vector-line" className="h-5 w-5" />
-        </ToolbarButton>
-        
-        <ToolbarButton
-          title="Draw polygon"
-          onClick={() => startDrawing("Polygon")}
-          active={currentDrawType === "Polygon"}
-        >
-          <Icon icon="mdi:vector-triangle" className="h-5 w-5" />
-        </ToolbarButton>
-        
-        <ToolbarButton
-          bottom
-          title="Draw circle"
-          onClick={() => startDrawing("Circle")}
-          active={currentDrawType === "Circle"}
-        >
-          <Icon icon="mdi:vector-circle-variant" className="h-5 w-5" />
-        </ToolbarButton>
-      </VerticalToolbar>
-
-      <VerticalToolbar className="mt-2 shadow-sm">
-        <ToolbarButton
-          top
-          title="Modify feature"
-          onClick={startModify}
-          active={isModifying}
-        >
-          <Icon icon="mdi:square-edit-outline" className="h-5 w-5" />
-        </ToolbarButton>
-        
-        <ToolbarButton
-          bottom
-          title="Delete feature"
-          disabled={!deleteEnabled}
-          onClick={onDelete}
-        >
-          <Icon icon="mdi:trash-can-outline" className="h-5 w-5" />
-        </ToolbarButton>
+        {buttons}
       </VerticalToolbar>
     </div>
   );

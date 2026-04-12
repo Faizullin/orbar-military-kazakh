@@ -144,11 +144,11 @@ export const TextCanvasElement = forwardRef<Konva.Text, CanvasElementProps<TFiel
       .filter(Boolean)
       .join(" ") || "normal";
 
-    const internalRef = useRef<Konva.Text>(null);
+    const [textNode, setTextNode] = useState<Konva.Text | null>(null);
     const combinedRef = (node: Konva.Text | null) => {
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;
-        (internalRef as any).current = node;
+        setTextNode(node);
     };
 
     return (
@@ -186,10 +186,10 @@ export const TextCanvasElement = forwardRef<Konva.Text, CanvasElementProps<TFiel
             pushCurrentToHistory();
           }}
         />
-        {isEditing && internalRef.current && (
+        {isEditing && textNode && (
           <Html>
             <TextArea
-              textNode={internalRef.current}
+              textNode={textNode}
               onChange={handleTextChange}
               onClose={() => setIsEditing(false)}
             />

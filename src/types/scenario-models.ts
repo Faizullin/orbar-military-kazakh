@@ -19,7 +19,7 @@ import type {
   UpdateUnitPersonnel,
   UpdateUnitSupplies,
 } from "./internal-models";
-import type { VisibilityStyleSpec } from "@/geo/simplestyle";
+import type { VisibilityStyleSpec } from "@/types/simplestyle";
 import type { SymbolFillColor } from "@/config/colors.ts";
 
 export interface State extends Partial<ScenarioEventDescription> {

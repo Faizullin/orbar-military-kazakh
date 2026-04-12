@@ -24,6 +24,7 @@ model User {
   accounts           Account[]
   attachments        Attachment[]        @relation("UserAttachments")
   topographicSymbols TopographicSymbol[] @relation("UserSymbols")
+  scenarios          Scenario[]          @relation("UserScenarios")
 
   @@map("user")
 }
@@ -139,4 +140,20 @@ model Attachment {
 
   @@index([uploadedById])
   @@map("attachments")
+}
+
+model Scenario {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  startTime   BigInt?
+  timeZone    String?
+  data        Json     // The full ORBAT/Scenario structure
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String
+  user        User     @relation("UserScenarios", fields: [userId], references: [id])
+
+  @@map("scenarios")
 }

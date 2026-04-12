@@ -1,16 +1,15 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import type { Position } from "geojson";
+import type { EventsKey } from "ol/events";
 import OLMap from "ol/Map";
 import { unByKey } from "ol/Observable";
-import MapBrowserEvent from "ol/MapBrowserEvent";
 import { toLonLat } from "ol/proj";
-import type { EventsKey } from "ol/events";
-import type { Position } from "geojson";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMapSelectStore } from "./use-map-select-store";
 
 interface UseGetMapLocationOptions {
   cancelOnClickOutside?: boolean;
   stopPropagationOnClickOutside?: boolean;
-  
+
   // In React, we pass callbacks IN rather than returning event hooks
   onStart?: () => void;
   onGetLocation?: (position: Position) => void;
@@ -18,7 +17,7 @@ interface UseGetMapLocationOptions {
 }
 
 export function useGetMapLocation(
-  olMap: OLMap | null, 
+  olMap: OLMap | null,
   options: UseGetMapLocationOptions = {}
 ) {
   // Store options in a ref to prevent stale closures inside event listeners
@@ -28,10 +27,9 @@ export function useGetMapLocation(
   }, [options]);
 
   const [isActive, setIsActive] = useState(false);
-  
+
   // Store zustand actions directly
   const setHoverEnabled = useMapSelectStore((state) => state.setHoverEnabled);
-  const hoverEnabled = useMapSelectStore((state) => state.hoverEnabled);
 
   // Mutable refs for tracking state outside the render cycle
   const prevHoverValueRef = useRef<boolean>(true);
@@ -45,14 +43,14 @@ export function useGetMapLocation(
     if (el) {
       el.style.cursor = prevCursorRef.current;
     }
-    
+
     setIsActive(false);
-    
+
     if (clickEventKeyRef.current) {
       unByKey(clickEventKeyRef.current);
       clickEventKeyRef.current = null;
     }
-    
+
     setHoverEnabled(prevHoverValueRef.current);
   }, [olMap, setHoverEnabled]);
 
@@ -103,7 +101,7 @@ export function useGetMapLocation(
     // Save previous states
     prevHoverValueRef.current = useMapSelectStore.getState().hoverEnabled; // get fresh state directly
     setHoverEnabled(false);
-    
+
     const el = olMap.getTargetElement();
     prevCursorRef.current = el.style.cursor;
     el.style.cursor = "crosshair";
@@ -112,13 +110,13 @@ export function useGetMapLocation(
     clickEventKeyRef.current = olMap.once("click", (event) => {
       event.stopPropagation();
       cleanUp();
-      
+
       const coords = toLonLat(event.coordinate, olMap.getView().getProjection());
       if (optionsRef.current.onGetLocation) {
         optionsRef.current.onGetLocation(coords as Position);
       }
     });
-    
+
   }, [olMap, cleanUp, setHoverEnabled]);
 
   // Cleanup on unmount

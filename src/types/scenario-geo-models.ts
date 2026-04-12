@@ -1,11 +1,11 @@
 import type { Feature as GeoJsonFeature, Geometry } from "geojson";
-import type { FillStyleSpec, SimpleStyleSpec, StrokeStyleSpec } from "@/geo/simplestyle";
+import type { FillStyleSpec, SimpleStyleSpec, StrokeStyleSpec } from "@/types/simplestyle";
 import type { ScenarioTime } from "@/types/base";
 import type {
   CurrentStateType,
   Media,
   ScenarioEventDescription,
-} from "@/types/scenarioModels";
+} from "@/types/scenario-models";
 
 export interface VisibilityInfo {
   visibleFromT: ScenarioTime;
@@ -131,9 +131,7 @@ export type ScenarioMapLayer =
 
 export type ScenarioMapLayerType = ScenarioMapLayer["type"];
 
-export interface ScenarioLayerInstance extends ScenarioLayer {
-  //isVisible?: boolean;
-}
+export type ScenarioLayerInstance = ScenarioLayer;
 
 export interface LayerFeatureItem {
   id: FeatureId;

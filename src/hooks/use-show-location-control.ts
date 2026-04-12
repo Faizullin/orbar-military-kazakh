@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { getCoordinateFormatFunction } from "@/lib/geo/geo-convert";
 import OLMap from "ol/Map";
 import MousePosition from "ol/control/MousePosition";
 import { type CoordinateFormat } from "ol/coordinate";
-import { getCoordinateFormatFunction } from "@/lib/geo/geo-convert";
+import { useEffect, useRef } from "react";
 
 export type CoordinateFormatType =
   | "MGRS"
@@ -75,10 +75,10 @@ export function useShowLocationControl(
     const control = controlRef.current;
     if (control) {
       control.setCoordinateFormat(getCoordinateFormat(coordinateFormat));
-      
+
       // Forces an update of the HTML display even if the mouse hasn't moved
       if (enable) {
-        // @ts-ignore - reaching into OL internal to force refresh
+        // @ts-expect-error - reaching into OL internal to force refresh
         control.updateHTML_([0, 0]);
       }
     }
