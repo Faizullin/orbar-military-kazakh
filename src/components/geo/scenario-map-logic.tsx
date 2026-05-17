@@ -187,19 +187,24 @@ export function ScenarioMapLogic({ olMap, onPlaceUnit, onMoveUnit, onMapContextM
       const styles: Style[] = [];
 
       if (selected) {
-        styles.push(
-          new Style({
-            image: new Icon({
-              src: (mainStyle.getImage()?.getImage(1) as HTMLCanvasElement | undefined)?.toDataURL?.() || "",
-              scale: (mainStyle.getImage()?.getScale() as number) || 1,
-              anchor: mainStyle.getImage()?.getAnchor() || [0.5, 0.5],
-              anchorXUnits: "pixels",
-              anchorYUnits: "pixels",
-              color: SELECTED_OUTLINE_COLOR,
-              opacity: 0.4,
+        const mainImage = mainStyle.getImage();
+        const canvas = mainImage?.getImage(1) as HTMLCanvasElement | undefined;
+        const dataUrl = canvas?.toDataURL?.();
+        if (dataUrl) {
+          styles.push(
+            new Style({
+              image: new Icon({
+                src: dataUrl,
+                scale: (mainImage?.getScale() as number) || 1,
+                anchor: mainImage?.getAnchor() || [0.5, 0.5],
+                anchorXUnits: "pixels",
+                anchorYUnits: "pixels",
+                color: SELECTED_OUTLINE_COLOR,
+                opacity: 0.4,
+              }),
             }),
-          }),
-        );
+          );
+        }
       }
 
       styles.push(mainStyle);
